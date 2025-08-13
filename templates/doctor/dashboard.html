@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Welcome Dr. {{ doctor_profile.user.name }}</h2>
+
+<!-- Services Section -->
+<h3>Services Offered</h3>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+{% if doctor_profile.services %}
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Duration (minutes)</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for service in doctor_profile.services %}
+      <tr>
+        <td>{{ service.name }}</td>
+        <td>{{ service.duration_minutes }}</td>
+        <td>
+          <a href="{{ url_for('edit_service', service_id=service.id) }}" class="btn btn-sm btn-primary">Edit</a>
+          <form method="POST" action="{{ url_for('delete_service', service_id=service.id) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this service?');">
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No services added yet.</p>
+{% endif %}
+
+<!-- Add Service Form -->
+<h4>Add New Service</h4>
+<form method="POST" action="{{ url_for('add_service') }}">
+  {{ add_service_form.hidden_tag() }}
+  <div class="mb-3">
+    {{ add_service_form.name.label(class="form-label") }}
+    {{ add_service_form.name(class="form-control", placeholder="Service Name") }}
+    {% for error in add_service_form.name.errors %}
+      <div class="text-danger">{{ error }}</div>
+    {% endfor %}
+  </div>
+  <div class="mb-3">
+    {{ add_service_form.duration_minutes.label(class="form-label") }}
+    {{ add_service_form.duration_minutes(class="form-control", placeholder="Duration in minutes") }}
+    {% for error in add_service_form.duration_minutes.errors %}
+      <div class="text-danger">{{ error }}</div>
+    {% endfor %}
+  </div>
+  {{ add_service_form.submit(class="btn btn-success") }}
+</form>
+
+<hr>
+
+<!-- Availability Slots Section -->
+<h3>Availability Slots</h3>
+{% if slots %}
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Recurring</th>
+      <th>Weekday</th>
+      <th>Date</th>
+      <th>Start Time</th>
+      <th>End Time</th>
+      <th>Service</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for slot in slots %}
+    <tr>
+      <td>{{ 'Yes' if slot.recurring else 'No' }}</td>
+      <td>
+        {% if slot.weekday is not none %}
+          {{ ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][slot.weekday] }}
+        {% else %}
+          -
+        {% endif %}
+      </td>
+      <td>{{ slot.date.strftime('%Y-%m-%d') if slot.date else '-' }}</td>
+      <td>{{ slot.start_time.strftime('%H:%M') if slot.start_time else '-' }}</td>
+      <td>{{ slot.end_time.strftime('%H:%M') if slot.end_time else '-' }}</td>
+      <td>{{ slot.service.name if slot.service else '-' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No availability slots set.</p>
+{% endif %}
+
+<hr>
+
+<!-- Upcoming Appointments Section -->
+<h3>Upcoming Appointments</h3>
+{% if appointments %}
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Patient</th>
+      <th>Service</th>
+      <th>Date</th>
+      <th>Start Time</th>
+      <th>End Time</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for appt in appointments %}
+    <tr>
+      <td>{{ appt.patient.name }}</td>
+      <td>{{ appt.service.name }}</td>
+      <td>{{ appt.date.strftime('%Y-%m-%d') }}</td>
+      <td>{{ appt.start_time.strftime('%H:%M') }}</td>
+      <td>{{ appt.end_time.strftime('%H:%M') }}</td>
+      <td>{{ appt.status.capitalize() }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No upcoming appointments.</p>
+{% endif %}
+
+{% endblock %}
+
+
+

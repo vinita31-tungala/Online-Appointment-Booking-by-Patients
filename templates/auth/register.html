@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Register</h2>
+<form method="POST" action="">
+  {{ form.hidden_tag() }}
+
+  <div class="mb-3">
+    {{ form.name.label(class="form-label") }}
+    {{ form.name(class="form-control") }}
+    {% for error in form.name.errors %}
+      <div class="text-danger">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.email.label(class="form-label") }}
+    {{ form.email(class="form-control") }}
+    {% for error in form.email.errors %}
+      <div class="text-danger">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.password.label(class="form-label") }}
+    {{ form.password(class="form-control") }}
+    {% for error in form.password.errors %}
+      <div class="text-danger">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.confirm_password.label(class="form-label") }}
+    {{ form.confirm_password(class="form-control") }}
+    {% for error in form.confirm_password.errors %}
+      <div class="text-danger">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.role.label(class="form-label") }}
+    {{ form.role(class="form-select") }}
+    {% for error in form.role.errors %}
+      <div class="text-danger">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3" id="specialty-container" style="display: none;">
+    {{ form.specialty.label(class="form-label") }}
+    {{ form.specialty(class="form-control") }}
+    {% for error in form.specialty.errors %}
+      <div class="text-danger">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  {{ form.submit(class="btn btn-primary") }}
+</form>
+
+<script>
+  // Show/hide specialty field if role = doctor
+  document.addEventListener('DOMContentLoaded', () => {
+    const roleSelect = document.querySelector('select[name="role"]');
+    const specialtyContainer = document.getElementById('specialty-container');
+
+    function toggleSpecialty() {
+      if (roleSelect.value === 'doctor') {
+        specialtyContainer.style.display = 'block';
+      } else {
+        specialtyContainer.style.display = 'none';
+      }
+    }
+
+    roleSelect.addEventListener('change', toggleSpecialty);
+    toggleSpecialty();  // initial check
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Payment for Appointment</h2>
+<p><strong>Doctor:</strong> Dr. {{ doctor.user.name }}</p>
+<p><strong>Service:</strong> {{ appointment.service.name }}</p>
+<p><strong>Fee:</strong> ₹{{ doctor.fee }}</p>
+<p><strong>Date:</strong> {{ appointment.date }}</p>
+<p><strong>Time:</strong> {{ appointment.start_time.strftime('%H:%M') }}</p>
+
+<form method="POST">
+  <button type="submit" class="btn btn-primary">Pay Now</button>
+</form>
+{% endblock %}

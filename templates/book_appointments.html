@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Book Appointment with Dr. {{ doctor.user.name }}</h2>
+
+<form method="POST" action="">
+  {{ form.hidden_tag() }}
+
+  <div class="mb-3">
+    {{ form.date.label(class="form-label") }}
+    {{ form.date(class="form-control") }}
+    {% for error in form.date.errors %}
+      <div class="text-danger">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.start_time.label(class="form-label") }}
+    {{ form.start_time(class="form-control") }}
+    {% for error in form.start_time.errors %}
+      <div class="text-danger">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.service_id.label(class="form-label") }}
+    {{ form.service_id(class="form-select") }}
+    {% for error in form.service_id.errors %}
+      <div class="text-danger">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  {{ form.submit(class="btn btn-success") }}
+</form>
+
+<h4 class="mt-4">Available Slots (Next 14 Days)</h4>
+<ul>
+  {% for day, times in slots.items() %}
+    <li><strong>{{ day }}</strong>: 
+      {% for time in times %}
+        {{ time.strftime('%H:%M') }}{% if not loop.last %}, {% endif %}
+      {% endfor %}
+    </li>
+  {% else %}
+    <li>No available slots.</li>
+  {% endfor %}
+</ul>
+
+{% endblock %}

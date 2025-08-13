@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Manage Slots{% endblock %}
+{% block content %}
+<h2>Manage Available Slots</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">{{ form.date.label }} {{ form.date(class="form-control") }}</div>
+    <div class="mb-3">{{ form.time.label }} {{ form.time(class="form-control") }}</div>
+    <div class="mb-3">{{ form.submit(class="btn btn-success") }}</div>
+</form>
+<hr>
+<h4>Your Slots</h4>
+<ul class="list-group">
+    {% for slot in slots %}
+        <li class="list-group-item">{{ slot.date }} - {{ slot.time }}</li>
+    {% else %}
+        <li class="list-group-item">No slots added.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

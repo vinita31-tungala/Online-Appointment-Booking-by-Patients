@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Manage Services</h2>
+
+<form method="POST" action="">
+  {{ form.hidden_tag() }}
+  <div class="mb-3">
+    {{ form.name.label(class="form-label") }}
+    {{ form.name(class="form-control") }}
+    {% for error in form.name.errors %}
+      <div class="text-danger">{{ error }}</div>
+    {% endfor %}
+  </div>
+  <div class="mb-3">
+    {{ form.duration_minutes.label(class="form-label") }}
+    {{ form.duration_minutes(class="form-control") }}
+    {% for error in form.duration_minutes.errors %}
+      <div class="text-danger">{{ error }}</div>
+    {% endfor %}
+  </div>
+  {{ form.submit(class="btn btn-primary") }}
+</form>
+
+<h3 class="mt-5">Existing Services</h3>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Duration (minutes)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for service in services %}
+    <tr>
+      <td>{{ service.name }}</td>
+      <td>{{ service.duration_minutes }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="2">No services added yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
