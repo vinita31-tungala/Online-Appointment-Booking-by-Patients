@@ -1,58 +1,74 @@
 {% extends 'base.html' %}
+
 {% block content %}
-<h2>Book Appointment with Dr. {{ doctor.user.name }}</h2>
+<div class="container mt-4">
+    <h2>Book Appointment with Dr. {{ doctor.user.name }}</h2>
 
-<form method="POST" action="">
-  {{ form.hidden_tag() }}
+    {% if form.errors %}
+        <div class="alert alert-danger">
+            {% for field, errors in form.errors.items() %}
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    {% endif %}
 
-  <div class="mb-3">
-    {{ form.date.label(class="form-label") }}
-    {{ form.date(class="form-control") }}
-    {% for error in form.date.errors %}
-      <div class="text-danger">{{ error }}</div>
-    {% endfor %}
-  </div>
+    <form method="POST" action="">
+        {{ form.hidden_tag() }}
 
-  <div class="mb-3">
-    {{ form.start_time.label(class="form-label") }}
-    {{ form.start_time(class="form-control") }}
-    {% for error in form.start_time.errors %}
-      <div class="text-danger">{{ error }}</div>
-    {% endfor %}
-  </div>
+        <!-- Select Service -->
+        <div class="mb-3">
+            {{ form.service_id.label(class="form-label") }}
+            {{ form.service_id(class="form-select", id="service_id", onchange="updateFee()") }}
+        </div>
 
-  <div class="mb-3">
-    {{ form.service_id.label(class="form-label") }}
-    {{ form.service_id(class="form-select") }}
-    {% for error in form.service_id.errors %}
-      <div class="text-danger">{{ error }}</div>
-    {% endfor %}
-  </div>
+        <!-- Display Consultation Fee -->
+        <div class="mb-3">
+            <label class="form-label">Consultation Fee (₹)</label>
+            <input type="text" id="serviceFee" class="form-control" value="Select a service" readonly>
+        </div>
 
-  <!-- Display Doctor Fee -->
-  <div class="alert alert-info">
-    <strong>Consultation Fee:</strong> ₹{{ doctor.fee }}
-  </div>
+        <!-- Select Date -->
+        <div class="mb-3">
+            {{ form.date.label(class="form-label") }}
+            {{ form.date(class="form-control") }}
+        </div>
 
-  {{ form.submit(class="btn btn-success") }}
-</form>
+        <!-- Select Time -->
+        <div class="mb-3">
+            {{ form.start_time.label(class="form-label") }}
+            {{ form.start_time(class="form-control") }}
+        </div>
 
-<h4 class="mt-4">Available Slots (Next 14 Days)</h4>
-{% if slots %}
-  <ul>
-    {% for day, times in slots.items() %}
-      <li><strong>{{ day }}</strong>:
-        {% for time in times %}
-          {{ time.strftime('%H:%M') }}{% if not loop.last %}, {% endif %}
+        <button type="submit" class="btn btn-success">Book Appointment</button>
+    </form>
+</div>
+
+<script>
+    // Map service IDs to fees
+    const services = {
+        {% for s in services %}
+        "{{ s.id }}": {{ s.fee if s.fee else 0 }},
         {% endfor %}
-      </li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <p>No available slots.</p>
-{% endif %}
+    };
 
+    function updateFee() {
+        const selectedId = document.querySelector('#service_id').value;
+        const feeInput = document.querySelector('#serviceFee');
+        feeInput.value = services[selectedId] ? services[selectedId] : "Not available";
+    }
+
+    // Initialize fee on page load
+    updateFee();
+</script>
 {% endblock %}
+
+
+
+
+
+
 
 
 

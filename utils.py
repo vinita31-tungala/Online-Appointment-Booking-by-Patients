@@ -1,58 +1,55 @@
-from datetime import datetime, timedelta, time
 from models import AvailabilitySlot, Appointment
+from datetime import datetime, timedelta, time
 
-def parse_time(t):
-    # If input is a string or time object, convert to time object
-    if isinstance(t, str):
-        return datetime.strptime(t, '%H:%M').time()
-    if isinstance(t, time):
-        return t
-    raise ValueError('Invalid time format')
+def parse_time(time_str):
+    """Convert HH:MM string to time object"""
+    if isinstance(time_str, str):
+        return datetime.strptime(time_str, "%H:%M").time()
+    return time_str
 
 def generate_available_slots(doctor_id, days_ahead=14):
     """
-    Generates available time slots for a doctor for the next `days_ahead` days
-    based on their availability and existing appointments.
-
-    Returns dict of date -> list of available times.
+    Generate available slots for a doctor for the next `days_ahead` days.
+    Returns a dict: { 'YYYY-MM-DD': ['09:00', '09:30', ...] }
     """
     today = datetime.today().date()
-    slots = {}
+    end_date = today + timedelta(days=days_ahead)
+    slots_dict = {}
 
-    for day_offset in range(days_ahead):
-        day = today + timedelta(days=day_offset)
-        weekday = day.weekday()  # Monday=0 ... Sunday=6
+    # Fetch all availability for this doctor
+    availabilities = AvailabilitySlot.query.filter_by(doctor_id=doctor_id).all()
 
-        # Get availability slots for this doctor on this day (recurring or specific date)
-        availabilities = AvailabilitySlot.query.filter(
-            (AvailabilitySlot.doctor_id == doctor_id) & (
-                ((AvailabilitySlot.recurring == True) & (AvailabilitySlot.weekday == weekday)) |
-                ((AvailabilitySlot.recurring == False) & (AvailabilitySlot.date == day))
-            )
-        ).all()
+    # Fetch all future appointments
+    appointments = Appointment.query.filter_by(doctor_id=doctor_id).filter(Appointment.status != 'cancelled').all()
 
-        day_slots = []
+    for single_date in (today + timedelta(n) for n in range(days_ahead + 1)):
+        daily_slots = []
 
         for slot in availabilities:
-            start = datetime.combine(day, slot.start_time)
-            end = datetime.combine(day, slot.end_time)
+            # Handle recurring slots (weekday)
+            if slot.recurring and slot.weekday == single_date.weekday():
+                start_time = parse_time(slot.start_time)
+                end_time = parse_time(slot.end_time)
+            # Handle one-time slots (date)
+            elif not slot.recurring and slot.date == single_date:
+                start_time = parse_time(slot.start_time)
+                end_time = parse_time(slot.end_time)
+            else:
+                continue
 
-            # Generate 15-minute intervals within the slot
-            interval = timedelta(minutes=15)
-            current = start
-            while current + interval <= end:
-                # Check if this time is free (no appointment)
-                appt = Appointment.query.filter_by(
-                    doctor_id=doctor_id,
-                    date=day,
-                    start_time=current.time(),
-                    status='scheduled'
-                ).first()
-                if not appt and current.time() > datetime.now().time():
-                    day_slots.append(current.time())
-                current += interval
+            # Generate 30-min interval slots
+            current_time = datetime.combine(single_date, start_time)
+            end_datetime = datetime.combine(single_date, end_time)
 
-        if day_slots:
-            slots[day.strftime('%Y-%m-%d')] = day_slots
+            while current_time + timedelta(minutes=30) <= end_datetime:
+                slot_start = current_time.time()
+                # Check if already booked
+                if not any(a.date == single_date and a.start_time == slot_start for a in appointments):
+                    daily_slots.append(slot_start.strftime("%H:%M"))
+                current_time += timedelta(minutes=30)
 
-    return slots
+        if daily_slots:
+            slots_dict[single_date.strftime("%Y-%m-%d")] = daily_slots
+
+    return slots_dict
+

@@ -1,28 +1,49 @@
 {% extends 'base.html' %}
+
 {% block content %}
-<h2>Patient Dashboard</h2>
-<p>Welcome, {{ current_user.name }}!</p>
-<h3>Available Doctors</h3>
-<table class="table table-striped">
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Specialty</th>
-      <th>Action</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for doctor in doctors %}
-    <tr>
-      <td>{{ doctor.user.name }}</td>
-      <td>{{ doctor.specialty }}</td>
-      <td><a href="{{ url_for('book', doctor_id=doctor.id) }}" class="btn btn-sm btn-primary">Book Appointment</a></td>
-    </tr>
+<div class="container mt-4">
+    <h2>Available Doctors</h2>
+
+    {% if doctors %}
+    <table class="table table-bordered table-hover mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Name</th>
+                <th>Specialty</th>
+                <th>Services & Consultation Fee (₹)</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doctor in doctors %}
+            <tr>
+                <td>{{ doctor.user.name }}</td>
+                <td>{{ doctor.specialty }}</td>
+                <td>
+                    {% if doctor.services %}
+                        <ul class="mb-0">
+                            {% for service in doctor.services %}
+                            <li>{{ service.name }} - ₹{{ service.fee if service.fee else doctor.fee }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        ₹{{ doctor.fee }}
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('book', doctor_id=doctor.id) }}" class="btn btn-primary btn-sm">
+                        Book Appointment
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
     {% else %}
-    <tr>
-      <td colspan="3">No doctors available.</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+    <p class="text-warning">No doctors available at the moment.</p>
+    {% endif %}
+</div>
 {% endblock %}
+
+
+

@@ -1,66 +1,56 @@
-{% extends 'base.html' %}
-{% block title %}Pay for Appointment{% endblock %}
-{% block content %}
-<h2>Payment for Appointment</h2>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pay for Appointment</title>
+</head>
+<body>
+    <h2>Pay for Appointment</h2>
 
-<p><strong>Doctor:</strong> {{ doctor.user.name }}</p>
-<p><strong>Specialization:</strong> {{ doctor.specialty }}</p>
-<p><strong>Fee:</strong> ₹{{ doctor.fee }}</p>
-<p><strong>Date:</strong> {{ appointment.date.strftime('%Y-%m-%d') }}</p>
-<p><strong>Time:</strong> {{ appointment.start_time.strftime('%H:%M') }}</p>
+    <!-- Razorpay payment button -->
+    <button id="rzp-button1">Pay Now</button>
 
-<button id="rzp-button" class="btn btn-success">Pay Now</button>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        var options = {
+            "key": "{{ razorpay_key_id }}",  // Passed from Flask route
+            "amount": "{{ razorpay_order.amount }}",  // Amount in paise
+            "currency": "INR",
+            "name": "Clinic Appointment",
+            "description": "Payment for appointment booking",
+            "order_id": "{{ razorpay_order.id }}", // Razorpay order ID from backend
+            "handler": function (response){
+                // After payment is successful, post data to server
+                fetch("/payment-success", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_signature: response.razorpay_signature
+                    })
+                }).then(res => {
+                    if (res.ok) {
+                        window.location.href = "/payment-success-page";
+                    }
+                });
+            },
+            "theme": {
+                "color": "#3399cc"
+            }
+        };
 
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-<script>
-    const options = {
-        "key": "{{ razorpay_key_id }}", // Razorpay Key Id from config
-        "amount": {{ (doctor.fee * 100) | int }}, // amount in paise
-        "currency": "INR",
-        "name": "Your Clinic/Service Name",
-        "description": "Appointment Payment",
-        "order_id": "{{ razorpay_order_id }}", // Razorpay order id
-        "handler": function (response){
-            // After payment success, send data to server for verification
-            fetch("{{ url_for('payment_verify') }}", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded",
-                    "X-CSRFToken": "{{ csrf_token() if csrf_token is defined else '' }}"
-                },
-                body: new URLSearchParams({
-                    razorpay_payment_id: response.razorpay_payment_id,
-                    razorpay_order_id: response.razorpay_order_id,
-                    razorpay_signature: response.razorpay_signature
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if(data.success) {
-                    alert('Payment successful! Your appointment is confirmed.');
-                    window.location.href = "{{ url_for('dashboard') }}";
-                } else {
-                    alert('Payment verification failed. Please contact support.');
-                }
-            })
-            .catch(() => {
-                alert('Payment verification error. Please try again.');
-            });
-        },
-        "prefill": {
-            "name": "{{ current_user.name }}",
-            "email": "{{ current_user.email }}"
-        },
-        "theme": {
-            "color": "#3399cc"
+        var rzp1 = new Razorpay(options);
+
+        document.getElementById('rzp-button1').onclick = function(e){
+            rzp1.open();
+            e.preventDefault();
         }
-    };
+    </script>
+</body>
+</html>
 
-    const rzp1 = new Razorpay(options);
-    document.getElementById('rzp-button').onclick = function(e){
-        rzp1.open();
-        e.preventDefault();
-    }
-</script>
-{% endblock %}
 
